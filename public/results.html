@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Результаты теста</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar">📊 Результаты теста</div>
+  <div class="container">
+    <div class="card" id="loading">Загрузка результатов…</div>
+    <div id="content" class="hidden">
+      <div class="card">
+        <div class="row spread">
+          <div>
+            <h1 id="title"></h1>
+            <p class="hint">Данные видны только по ссылке с токеном преподавателя.</p>
+          </div>
+          <div class="row">
+            <button class="ghost small" id="copy-link">Ссылка на тест</button>
+            <a id="csv" class="ghost small" style="text-decoration:none;display:inline-block">⬇ CSV</a>
+            <button class="danger small" id="delete">Удалить тест</button>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="card">
+        <h2>Прохождения</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>№</th><th>Имя</th><th>Фамилия</th><th>Группа</th><th class="center">Балл</th><th class="center">Процент</th><th>Время</th><th>Ответы</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="hint" id="empty" style="margin-top:14px"></p>
+      </div>
+    </div>
+  </div>
+  <script src="/results.js"></script>
+</body>
+</html>

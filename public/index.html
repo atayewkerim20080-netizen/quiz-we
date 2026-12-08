@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабинет учителя</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar">👨‍🏫 Кабинет учителя</div>
+  <div class="container">
+    <div class="card">
+      <h1>Создайте тест</h1>
+      <p class="hint">Добавьте вопросы и варианты, отметьте правильные ответы. После создания получите ссылку для студентов.</p>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="manual">Вручную</div>
+        <div class="tab" data-tab="json">Из JSON</div>
+      </div>
+
+      <div id="tab-manual">
+        <div class="row" style="margin-bottom:18px">
+          <div style="width:230px">
+            <label class="field" for="question-count">Количество вопросов</label>
+            <input id="question-count" type="number" min="1" max="50" value="10">
+          </div>
+          <button class="ghost" id="generate">Создать столько вопросов</button>
+          <span class="hint" id="generated-hint" style="margin:0"></span>
+        </div>
+
+        <label class="field" for="title">Название теста</label>
+        <input id="title" type="text" placeholder="Например: Тест по географии" maxlength="200">
+
+        <h2 style="margin-top:24px">Вопросы</h2>
+        <div id="questions"></div>
+        <button class="ghost" id="add-question">+ Добавить вопрос</button>
+
+        <div class="row" style="margin-top:22px">
+          <button id="create">Создать тест и получить ссылку</button>
+          <span class="error" id="error"></span>
+        </div>
+      </div>
+
+      <div id="tab-json" class="hidden">
+        <label class="field" for="json-input">Вставьте JSON теста</label>
+        <textarea id="json-input" rows="14" placeholder='{"title":"Тест","questions":[{"text":"Вопрос?","options":["А","Б"],"correct":[1]}]}'></textarea>
+        <div class="row" style="margin-top:12px">
+          <button id="create-json">Создать из JSON</button>
+          <span class="error" id="json-error"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="created">
+      <h2>✅ Тест создан</h2>
+      <p class="hint">Эту ссылку отправьте студентам — они откроют тест в браузере и ответят кнопками.</p>
+      <label class="field">Ссылка на тест</label>
+      <div class="link-box">
+        <input id="share-url" type="text" readonly>
+        <button class="ghost small" data-copy="share-url">Копировать</button>
+      </div>
+      <div class="notice">
+        Ссылка ниже <b>только для вас</b> — по ней видны все ответы и баллы. Не отправляйте её студентам.
+        <div class="link-box">
+          <input id="results-url" type="text" readonly>
+          <button class="ghost small" data-copy="results-url">Копировать</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Открыть результаты</h2>
+      <p class="hint">Вставьте ссылку на результаты, которую получили при создании теста.</p>
+      <div class="link-box">
+        <input id="results-link" type="text" placeholder="http://.../results.html?id=...&token=...">
+        <button id="open-results">Открыть</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Мои тесты</h2>
+      <p class="hint">Список хранится в этом браузере. Тесты и ответы — на сервере.</p>
+      <div id="saved-list"></div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
