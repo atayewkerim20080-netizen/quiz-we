@@ -89,21 +89,15 @@ DATA_FILE=/var/lib/quiz-web/tests.json PORT=3000 npm start
 
 Для постоянной работы — systemd или `pm2 start server.js`. Спереди можно поставить nginx с HTTPS (Let’s Encrypt).
 
-### Вариант 3: туннель для быстрого теста (сейчас работает так)
+### Рабочее облако (сейчас используется)
 
-Публичный адрес, который можно отправить учителю:
+- Кабинет учителя: `https://quiz-we-1.onrender.com/`
+- Готовый тест: `https://quiz-we-1.onrender.com/test.html?id=quiz10q01`
+- Результаты: `https://quiz-we-1.onrender.com/results.html?id=quiz10q01&token=d1a602a1-7d7d-47b5-b83b-413fb66a6e67`
 
-```
-https://quiz-vad-2026-final.loca.lt
-```
+Сайт работает без вашего компьютера, данные хранятся в Upstash Redis. Render Free засыпает после 15 минут без запросов и просыпается за ~50 секунд.
 
-На этом компьютере создан автозапуск: при входе в Windows стартует `start-all.ps1`, который поднимает сервер и туннель с фиксированным поддоменом. Текущая ссылка записывается в `public-url.txt`.
-
-- Кабинет учителя: `https://quiz-vad-2026-final.loca.lt/`
-- Демо-тест: `https://quiz-vad-2026-final.loca.lt/test.html?id=demo10q01`
-- Результаты: `https://quiz-vad-2026-final.loca.lt/results.html?id=demo10q01&token=d1a602a1-7d7d-47b5-b83b-413fb66a6e67`
-
-localtunnel изредка показывает страницу подтверждения «Click to continue» — это нормально, достаточно нажать кнопку. Адрес живёт, пока включён этот ПК. Для круглосуточной работы без ПК нужен вариант 1 или 2.
+Локальный туннель (`start-all.ps1`, `public-url.txt`) остался только как запасной вариант для разработки.
 
 ## Переменные окружения
 

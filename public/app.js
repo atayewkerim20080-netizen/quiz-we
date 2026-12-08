@@ -1,6 +1,12 @@
 const $ = (id) => document.getElementById(id)
 const STORAGE_KEY = 'quizWebTests'
 
+const READY_TEST = {
+  id: 'quiz10q01',
+  title: 'Тест по общим знаниям · 10 вопросов',
+  token: 'd1a602a1-7d7d-47b5-b83b-413fb66a6e67',
+}
+
 let questions = []
 
 function newQuestion() {
@@ -251,6 +257,31 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
   })
 })
 
+function ensureReadyTest() {
+  const saved = loadSaved()
+  if (!saved.some((item) => item.id === READY_TEST.id)) {
+    saved.push(READY_TEST)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+  }
+}
+
+$('ready-open').addEventListener('click', () => window.open(`/test.html?id=${READY_TEST.id}`, '_blank'))
+
+$('ready-results').addEventListener('click', () =>
+  window.open(`/results.html?id=${READY_TEST.id}&token=${encodeURIComponent(READY_TEST.token)}`, '_blank'),
+)
+
+$('ready-copy').addEventListener('click', async () => {
+  const link = `${location.origin}/test.html?id=${READY_TEST.id}`
+  try {
+    await navigator.clipboard.writeText(link)
+    $('ready-copy').textContent = 'Скопировано'
+    setTimeout(() => { $('ready-copy').textContent = 'Ссылка' }, 1200)
+  } catch {
+    window.prompt('Скопируйте ссылку:', link)
+  }
+})
+
 $('add-question').addEventListener('click', () => {
   questions.push(newQuestion())
   renderQuestions()
@@ -305,4 +336,5 @@ $('create-json').addEventListener('click', () => {
 questions = Array.from({ length: Number($('question-count').value) || 1 }, newQuestion)
 renderQuestions()
 $('generated-hint').textContent = `Всего вопросов: ${questions.length}`
+ensureReadyTest()
 renderSaved()
