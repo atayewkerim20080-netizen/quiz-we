@@ -138,7 +138,12 @@ function buildPayload() {
     })
     if (options.length < 2) throw new Error(`Вопрос ${i + 1}: нужно минимум два варианта`)
 
-    const correct = q.correct.map((idx) => remap[idx]).filter((n) => n !== undefined).sort((a, b) => a - b)
+    // Сервер ожидает номера вариантов с единицы, во внутреннем состоянии они с нуля.
+    const correct = q.correct
+      .map((idx) => remap[idx])
+      .filter((n) => n !== undefined)
+      .sort((a, b) => a - b)
+      .map((n) => n + 1)
     if (!correct.length) throw new Error(`Вопрос ${i + 1}: отметьте правильный вариант`)
     if (q.type === 'single' && correct.length > 1) throw new Error(`Вопрос ${i + 1}: для одного ответа отметьте один вариант`)
 
