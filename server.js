@@ -135,6 +135,29 @@ app.get('/api/teacher/tests', route(async (req, res) => {
   res.json({ tests })
 }))
 
+/** Все результаты сразу + по каждому тесту отдельно. */
+app.get('/api/teacher/results', route(async (req, res) => {
+  const teacherKey = process.env.TEACHER_KEY || 'quiz2026'
+  if (req.query.key !== teacherKey) {
+    return res.status(403).json({ error: 'Неверный ключ учителя' })
+  }
+
+  const data = await readData()
+  const tests = Object.values(data.tests).map((t) => ({
+    id: t.id,
+    title: t.title,
+    token: t.teacherToken,
+    submissions: t.submissions.map((s, i) => ({ ...s, number: i + 1 })),
+  }))
+  const all = tests.flatMap((t) => t.submissions.map((s) => ({
+    testId: t.id,
+    testTitle: t.title,
+    ...s,
+  })))
+
+  res.json({ tests, all })
+}))
+
 app.get('/health', (_req, res) => res.json({ ok: true }))
 
 app.listen(port, () => {

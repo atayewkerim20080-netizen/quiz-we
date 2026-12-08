@@ -213,6 +213,12 @@ function renderAllTests(items) {
     const info = document.createElement('div')
     const strong = document.createElement('b')
     strong.textContent = item.title
+    strong.style.cursor = 'pointer'
+    strong.style.color = 'var(--blue)'
+    strong.title = 'Открыть результаты этого теста'
+    strong.addEventListener('click', () =>
+      window.open(`/results.html?id=${item.id}&token=${encodeURIComponent(item.token)}`, '_blank'),
+    )
     const meta = document.createElement('div')
     meta.className = 'hint'
     meta.style.margin = '0'
@@ -252,6 +258,82 @@ function renderAllTests(items) {
   })
 }
 
+async function loadAllResults() {
+  const key = teacherKey()
+  if (!key) {
+    $('results-error').textContent = 'Сначала введите ключ учителя в блоке «Все тесты»'
+    return
+  }
+  $('results-error').textContent = ''
+  try {
+    const response = await fetch(`/api/teacher/results?key=${encodeURIComponent(key)}`)
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Не удалось получить результаты')
+    renderAllResults(data)
+  } catch (err) {
+    $('results-error').textContent = err.message
+  }
+}
+
+function renderAllResults(data) {
+  const box = $('all-results')
+  box.innerHTML = ''
+  const submissions = data.all || []
+
+  if (!submissions.length) {
+    box.innerHTML = '<p class="hint">Пока никто не проходил тесты. Отправьте студентам ссылку на тест.</p>'
+    return
+  }
+
+  const average = Math.round(submissions.reduce((sum, s) => sum + s.percent, 0) / submissions.length)
+  const stats = document.createElement('div')
+  stats.className = 'stats'
+  stats.innerHTML = [
+    `<div class="stat"><b>${submissions.length}</b><span>прохождений всего</span></div>`,
+    `<div class="stat"><b>${data.tests.length}</b><span>тестов</span></div>`,
+    `<div class="stat"><b>${average}%</b><span>средний балл</span></div>`,
+  ].join('')
+  box.appendChild(stats)
+
+  const table = document.createElement('table')
+  const thead = document.createElement('thead')
+  thead.innerHTML = '<tr><th>Тест</th><th>Имя</th><th>Фамилия</th><th>Группа</th><th class="center">Балл</th><th class="center">%</th><th>Время</th></tr>'
+  const tbody = document.createElement('tbody')
+
+  submissions.forEach((s) => {
+    const tr = document.createElement('tr')
+
+    const testCell = document.createElement('td')
+    const link = document.createElement('b')
+    link.textContent = s.testTitle
+    link.style.cursor = 'pointer'
+    link.style.color = 'var(--blue)'
+    link.title = 'Открыть результаты теста'
+    link.addEventListener('click', () =>
+      window.open(`/results.html?id=${s.testId}&token=${encodeURIComponent(data.tests.find((t) => t.id === s.testId)?.token || '')}`, '_blank'),
+    )
+    testCell.appendChild(link)
+
+    const cell = (value) => {
+      const td = document.createElement('td')
+      td.textContent = value ?? ''
+      return td
+    }
+    const score = document.createElement('td')
+    score.className = 'center'
+    score.textContent = `${s.correct}/${s.total}`
+    const percent = document.createElement('td')
+    percent.className = 'center'
+    percent.innerHTML = `<span class="badge ${s.percent >= 80 ? 'good' : s.percent >= 50 ? '' : 'poor'}">${s.percent}%</span>`
+
+    tr.append(testCell, cell(s.firstName), cell(s.lastName), cell(s.group || '—'), score, percent, cell(s.submittedAt.replace('T', ' ').slice(0, 19)))
+    tbody.appendChild(tr)
+  })
+
+  table.append(thead, tbody)
+  box.appendChild(table)
+}
+
 document.querySelectorAll('.tab').forEach((tab) => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'))
@@ -278,6 +360,12 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
 $('show-tests').addEventListener('click', () => {
   localStorage.setItem('quizWebTeacherKey', $('teacher-key').value.trim())
   loadAllTests()
+  loadAllResults()
+})
+
+$('show-results').addEventListener('click', () => {
+  localStorage.setItem('quizWebTeacherKey', $('teacher-key').value.trim())
+  loadAllResults()
 })
 
 $('ready-open').addEventListener('click', () => window.open(`/test.html?id=${READY_TEST.id}`, '_blank'))
@@ -356,6 +444,8 @@ const savedKey = localStorage.getItem('quizWebTeacherKey')
 if (savedKey) {
   $('teacher-key').value = savedKey
   loadAllTests()
+  loadAllResults()
 } else {
   renderAllTests([])
+  renderAllResults({ tests: [], all: [] })
 }
