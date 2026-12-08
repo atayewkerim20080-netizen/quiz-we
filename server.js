@@ -3,7 +3,7 @@ import express from 'express'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readData, writeData } from './lib/storage.js'
-import { buildTest, createSubmission, publicTest, toCSV } from './lib/quiz.js'
+import { buildTest, createSubmission, grade, publicTest, toCSV } from './lib/quiz.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -66,6 +66,7 @@ app.post('/api/tests/:id/submit', route(async (req, res) => {
     total: submission.total,
     percent: submission.percent,
     submissionId: submission.id,
+    details: grade(test, req.body.answers).details,
   })
 }))
 
