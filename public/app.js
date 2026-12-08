@@ -1,6 +1,4 @@
 const $ = (id) => document.getElementById(id)
-const STORAGE_KEY = 'quizWebTests'
-
 const READY_TEST = {
   id: 'quiz10q01',
   title: 'Тест по общим знаниям · 10 вопросов',
@@ -168,30 +166,41 @@ async function createTest(payload, errorElement, title) {
     $('share-url').value = result.url
     $('results-url').value = result.resultsUrl
 
-    const saved = loadSaved()
-    saved.unshift({ id: result.id, title, token: result.token })
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
-    renderSaved()
+    loadAllTests()
   } catch (err) {
     errorElement.textContent = err.message
   }
 }
 
-function loadSaved() {
+function teacherKey() {
+  return localStorage.getItem('quizWebTeacherKey') || $('teacher-key').value.trim()
+}
+
+async function loadAllTests() {
+  const key = teacherKey()
+  if (!key) {
+    $('teacher-error').textContent = 'Введите ключ учителя'
+    return
+  }
+  $('teacher-error').textContent = ''
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []
-  } catch {
-    return []
+    const response = await fetch(`/api/teacher/tests?key=${encodeURIComponent(key)}`)
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Не удалось получить тесты')
+
+    localStorage.setItem('quizWebTeacherKey', key)
+    renderAllTests(data.tests)
+  } catch (err) {
+    $('teacher-error').textContent = err.message
   }
 }
 
-function renderSaved() {
-  const box = $('saved-list')
+function renderAllTests(items) {
+  const box = $('all-tests')
   box.innerHTML = ''
-  const items = loadSaved()
 
   if (!items.length) {
-    box.innerHTML = '<p class="hint">Пока нет тестов. Создайте первый выше.</p>'
+    box.innerHTML = '<p class="hint">Тестов пока нет. Создайте первый выше.</p>'
     return
   }
 
@@ -201,40 +210,44 @@ function renderSaved() {
     row.style.padding = '10px 0'
     row.style.borderBottom = '1px solid var(--border)'
 
-    const name = document.createElement('div')
+    const info = document.createElement('div')
     const strong = document.createElement('b')
     strong.textContent = item.title
-    name.appendChild(strong)
+    const meta = document.createElement('div')
+    meta.className = 'hint'
+    meta.style.margin = '0'
+    meta.textContent = `Вопросов: ${item.questionCount} · Прохождений: ${item.submissionCount}`
+    info.append(strong, meta)
 
     const actions = document.createElement('div')
     actions.className = 'row'
 
-    const open = button('Открыть', 'ghost small', () => window.open(`/test.html?id=${item.id}`, '_blank'))
-    const results = button('Результаты', 'ghost small', () =>
+    actions.appendChild(button('Открыть', 'ghost small', () => window.open(`/test.html?id=${item.id}`, '_blank')))
+    actions.appendChild(button('Результаты', 'ghost small', () =>
       window.open(`/results.html?id=${item.id}&token=${encodeURIComponent(item.token)}`, '_blank'),
-    )
+    ))
     const copy = button('Ссылка', 'ghost small', async () => {
+      const link = `${location.origin}/test.html?id=${item.id}`
       try {
-        await navigator.clipboard.writeText(`${location.origin}/test.html?id=${item.id}`)
+        await navigator.clipboard.writeText(link)
         copy.textContent = 'Скопировано'
         setTimeout(() => { copy.textContent = 'Ссылка' }, 1200)
       } catch {
-        window.prompt('Скопируйте ссылку:', `${location.origin}/test.html?id=${item.id}`)
+        window.prompt('Скопируйте ссылку:', link)
       }
     })
-    const remove = button('Удалить', 'danger small', async () => {
+    actions.appendChild(copy)
+    actions.appendChild(button('Удалить', 'danger small', async () => {
       if (!window.confirm('Удалить тест вместе со всеми ответами?')) return
       const response = await fetch(`/api/tests/${item.id}?token=${encodeURIComponent(item.token)}`, { method: 'DELETE' })
       if (response.ok) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(loadSaved().filter((x) => x.id !== item.id)))
-        renderSaved()
+        loadAllTests()
       } else {
         window.alert('Не удалось удалить тест')
       }
-    })
+    }))
 
-    actions.append(open, results, copy, remove)
-    row.append(name, actions)
+    row.append(info, actions)
     box.appendChild(row)
   })
 }
@@ -262,13 +275,10 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
   })
 })
 
-function ensureReadyTest() {
-  const saved = loadSaved()
-  if (!saved.some((item) => item.id === READY_TEST.id)) {
-    saved.push(READY_TEST)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
-  }
-}
+$('show-tests').addEventListener('click', () => {
+  localStorage.setItem('quizWebTeacherKey', $('teacher-key').value.trim())
+  loadAllTests()
+})
 
 $('ready-open').addEventListener('click', () => window.open(`/test.html?id=${READY_TEST.id}`, '_blank'))
 
@@ -341,5 +351,11 @@ $('create-json').addEventListener('click', () => {
 questions = Array.from({ length: Number($('question-count').value) || 1 }, newQuestion)
 renderQuestions()
 $('generated-hint').textContent = `Всего вопросов: ${questions.length}`
-ensureReadyTest()
-renderSaved()
+
+const savedKey = localStorage.getItem('quizWebTeacherKey')
+if (savedKey) {
+  $('teacher-key').value = savedKey
+  loadAllTests()
+} else {
+  renderAllTests([])
+}

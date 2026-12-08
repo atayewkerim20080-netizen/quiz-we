@@ -92,9 +92,14 @@
     </div>
 
     <div class="card">
-      <h2>Мои тесты</h2>
-      <p class="hint">Список хранится в этом браузере. Тесты и ответы — на сервере.</p>
-      <div id="saved-list"></div>
+      <h2>Все тесты</h2>
+      <p class="hint">Один кабинет для всех тестов: откройте тест для студентов, посмотрите результаты или скопируйте ссылку.</p>
+      <div class="link-box">
+        <input id="teacher-key" type="password" placeholder="Ключ учителя" autocomplete="off">
+        <button id="show-tests">Показать тесты</button>
+      </div>
+      <p class="error" id="teacher-error"></p>
+      <div id="all-tests"></div>
     </div>
   </div>
   <script src="/app.js"></script>

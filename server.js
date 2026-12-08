@@ -114,6 +114,27 @@ app.delete('/api/tests/:id', route(async (req, res) => {
   res.json({ ok: true })
 }))
 
+/** Кабинет учителя: все тесты с токенами (только по ключу учителя). */
+app.get('/api/teacher/tests', route(async (req, res) => {
+  const teacherKey = process.env.TEACHER_KEY || 'quiz2026'
+  if (req.query.key !== teacherKey) {
+    return res.status(403).json({ error: 'Неверный ключ учителя' })
+  }
+
+  const data = await readData()
+  const tests = Object.values(data.tests).map((t) => ({
+    id: t.id,
+    title: t.title,
+    published: t.published,
+    questionCount: t.questions.length,
+    submissionCount: t.submissions.length,
+    createdAt: t.createdAt,
+    token: t.teacherToken,
+  }))
+
+  res.json({ tests })
+}))
+
 app.get('/health', (_req, res) => res.json({ ok: true }))
 
 app.listen(port, () => {
